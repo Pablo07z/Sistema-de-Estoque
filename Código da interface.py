@@ -91,6 +91,7 @@ quantidade_entrada.pack()
 
 mensagem = tk.Label(text="")
 mensagem.pack()
+
 class Registrar:
     def criar_registro(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
@@ -108,7 +109,6 @@ class Registrar:
 
         else:
             produto = Produto(nome, preco, quantidade).__dict__
-            adicionar_produto_tabela = Registrar.tabela_produto(nome, preco, quantidade)
 
             lista_produtos.append(produto)
 
@@ -168,7 +168,7 @@ class Validadores: #Fazem a verificação do produto.
     @staticmethod
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
         if not preco.isdigit():
-            return False, "Digite apenas números."
+            return False, "Digite apenas números"
 
         preco = int(preco)
 
@@ -184,7 +184,10 @@ botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registr
 #================================================
 
 pagina_estoque = tk.Frame(janela)
-texto_de_estoque = tk.Label(pagina_registro, text="Deseja verficar qual das opções?:").pack()
+
+texto_de_estoque = tk.Label(pagina_registro, text="Deseja verficar qual das opções?")
+texto_de_estoque.pack()
+
 class Estoques:
     def estoque_geral():
         pagina_estoque.pack_forget()
@@ -232,19 +235,19 @@ pagina_estoque_uni = tk.Frame(janela)
 texto = tk.Label(pagina_estoque_uni, text="Preencha os campos abaixo:").pack()
 
 nome_texto = tk.Label(pagina_estoque_uni, text="Informe o nome do produto").pack()
-nome_entrada = tk.Entry(pagina_estoque_uni)
-nome_entrada.pack()
+buscar_nome_entrada = tk.Entry(pagina_estoque_uni)
+buscar_nome_entrada.pack()
 
-preco_texto = tk.Label(pagina_estoque, text="Informe o preço do produto (apenas números)").pack()
-preco_entrada = tk.Entry(pagina_estoque_uni)
-preco_entrada.pack()
+preco_texto = tk.Label(pagina_estoque_uni, text="Informe o preço do produto (apenas números)").pack()
+buscar_preco_entrada = tk.Entry(pagina_estoque_uni)
+buscar_preco_entrada.pack()
 
 mensagem = tk.Label(text="")
 mensagem.pack()
 
 def estoque():
-    nome = nome_entrada.get().strip().title()
-    preco = preco_entrada.get().strip()
+    nome = buscar_nome_entrada.get().strip().title()
+    preco = buscar_preco_entrada.get().strip()
     lista_produtos = CarregarArmazem.abrir_arquivo()
 
     for produto in lista_produtos:
