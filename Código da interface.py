@@ -45,7 +45,17 @@ class CarregarArmazem: #Classe que carrega os dados do arquivo geral.
         except (FileNotFoundError, json.JSONDecodeError):
             lista_produtos = []
             return lista_produtos
-    
+
+class BuscarProduto: #Classe que busca os produtos no arquivo geral.
+    def buscar_produto(nome, preco):
+        lista_produtos = CarregarArmazem.abrir_arquivo()  #Implementar essa lista como argumento desde a chamada da função.
+
+        for produto in lista_produtos:
+            if nome == produto["nome"] and preco == str(produto["preco"]):
+                return produto
+
+        return None
+
 class Funcoes: #Respostas ao apertar cada botão da janela inicial.
     @staticmethod
     def dados_registro():
@@ -60,7 +70,7 @@ class Funcoes: #Respostas ao apertar cada botão da janela inicial.
     def sair():
         janela.destroy()
 
-#=========================== |Área dos botões| ===========================
+#=========================== |Área dos botões do menu principal| ===========================
 botao_registrar = tk.Button(pagina_principal, text="Registrar Produto", command=Funcoes.dados_registro)
 botao_registrar.pack()
 
@@ -121,10 +131,10 @@ class Registrar:
             preco_entrada.delete(0, tk.END)
             return
 
-class Validadores: #Fazem a verificação do produto.
+class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
-        produto_valido, mensagem_produto = Validadores.checar_produtos(nome, lista_produtos)
+        produto_valido, mensagem_produto = Validadores.checar_existencia_produtos(nome, lista_produtos)
         if not produto_valido:
             return False, mensagem_produto
 
@@ -139,7 +149,7 @@ class Validadores: #Fazem a verificação do produto.
         return True, "Todas as informações foram verficadas!"
 
     @staticmethod
-    def checar_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
+    def checar_existencia_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
         produto_existe = False 
 
         for produto in lista_produtos:
@@ -152,12 +162,20 @@ class Validadores: #Fazem a verificação do produto.
 
         else:
             return True, "Produto pronto para registro!"
+
+    @staticmethod
+    def checar_nome(nome): #Verificar se o nome do produto foi inserido.
+        if nome == "":
+            return False, "Digite o nome do produto."
         
     @staticmethod
     def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
+        if quantidade == "":
+            return False, "Digite um valor."
+
         if not quantidade.isdigit():
             return False, "Digite apenas números."
-
+        
         quantidade = int(quantidade)
 
         if quantidade <= 0:
@@ -167,6 +185,9 @@ class Validadores: #Fazem a verificação do produto.
 
     @staticmethod
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
+        if preco == "":
+            return False, "Digite um valor."
+        
         if not preco.isdigit():
             return False, "Digite apenas números"
 
@@ -182,21 +203,19 @@ botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registr
 #================================================
 #Janela do menu de estoque dos produtos.
 #================================================
-
 pagina_estoque = tk.Frame(janela)
 
-texto_de_estoque = tk.Label(pagina_registro, text="Deseja verficar qual das opções?")
+texto_de_estoque = tk.Label(pagina_estoque, text="Deseja verficar qual das opções?")
 texto_de_estoque.pack()
 
 class Estoques:
     def estoque_geral():
         pagina_estoque.pack_forget()
-        pagina_estoque_geral.pack() #Criar isso depois
+        """pagina_estoque_geral.pack() #Criar isso agora, depois terminar a função de estoque unitário."""
 
     def estoque_unitario():
         pagina_estoque.pack_forget()
-        pagina_estoque_uni.pack() #Criar isso depois
-        
+        """pagina_estoque_uni.pack() #Criar isso depois de terminar a função de estoque geral."""
 
 botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=Estoques.estoque_geral)
 botao_estoque_geral.pack()
@@ -210,25 +229,47 @@ botao_estoque_unit.pack()
 pagina_estoque_geral = tk.Frame(janela)
 texto = tk.Label(pagina_estoque_geral,text="Produtos em estoque:").pack()
 
-"""def tabela_produto(nome, preco, quantidade): 
-        produto_registrado = [
-            {"nome": nome, "quantidade": quantidade, "preco": preco}
-        ]
+texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Informe o nome do produto e seu preço.").pack()
 
-        colunas = ("nome", "quantidade", "preco")
-        tabela = ttk.Treeview(janela, columns=colunas, show="headings")
+nome_geral_produto_estoque = tk.Label(pagina_estoque_geral, text="Nome do produto:").pack()
+nome_geral_produto_entrada = tk.Entry(pagina_estoque_geral)
+nome_geral_produto_entrada.pack()
 
-        tabela.heading("nome", text="Produto")
-        tabela.heading("quantidade", text="Qtd.")
-        tabela.heading("preco", text="Preço (R$)")
+preco_geral_produto_estoque = tk.Label(pagina_estoque_geral, text="Preço do Produto:").pack()
+preco_geral_produto_entrada = tk.Entry(pagina_estoque_geral)
+preco_geral_produto_entrada.pack()
 
-        tabela.column("nome", width=200)
-        tabela.column("quantidade", width=80, anchor="center")
-        tabela.column("preco", width=100, anchor="e")
+def buscar_produtos():
+    nome = nome_geral_produto_entrada.get().strip().title()
+    preco = preco_geral_produto_entrada.get().strip()
 
-        return tabela.insert("", tk.END, values=(nome, quantidade, preco))"""
+    produto_encontrado = BuscarProduto.buscar_produto(nome, preco)
 
-#================================================
+    if produto_encontrado:
+        mensagem["text"] = f"Produto encontrado: {produto_encontrado['nome']}, Preço: {produto_encontrado['preco']}, Estoque: {produto_encontrado['estoque']}"
+        pagina_estoque_geral.pack_forget()
+        mostrar_produto.pack()
+
+    else:
+        mensagem["text"] = "Produto não encontrado."
+
+botao_buscar_produtos = tk.Button(pagina_estoque_geral, text="Buscar", command=buscar_produtos)
+botao_buscar_produtos.pack()
+
+mostrar_produto = tk.Frame(janela)
+nome = tk.Label(mostrar_produto, text="Nome do produto:").pack()
+
+
+
+
+
+
+
+
+
+
+
+"""#================================================
 #Janela de estoque unitário dos produtos.
 #================================================
 pagina_estoque_uni = tk.Frame(janela)
@@ -251,8 +292,27 @@ def estoque():
     lista_produtos = CarregarArmazem.abrir_arquivo()
 
     for produto in lista_produtos:
-        if nome == nome and preco == preco:
+        if nome == produto["nome"] and preco == str(produto["preco"]):
             pass
 
 botao = tk.Button(pagina_estoque_uni, text="Buscar", command=estoque)
 janela.mainloop()
+
+
+def tabela_produto(nome, preco, quantidade): 
+        produto_registrado = [
+            {"nome": nome, "quantidade": quantidade, "preco": preco}
+        ]
+
+        colunas = ("nome", "quantidade", "preco")
+        tabela = ttk.Treeview(janela, columns=colunas, show="headings")
+
+        tabela.heading("nome", text="Produto")
+        tabela.heading("quantidade", text="Qtd.")
+        tabela.heading("preco", text="Preço (R$)")
+
+        tabela.column("nome", width=200)
+        tabela.column("quantidade", width=80, anchor="center")
+        tabela.column("preco", width=100, anchor="e")
+
+        return tabela.insert("", tk.END, values=(nome, quantidade, preco))"""
