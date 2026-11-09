@@ -99,8 +99,8 @@ quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produ
 quantidade_entrada = tk.Entry(pagina_registro)
 quantidade_entrada.pack()
 
-mensagem = tk.Label(text="")
-mensagem.pack()
+mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
+mensagem_validacao.pack(side=tk.BOTTOM)
 
 class Registrar:
     def criar_registro(): #Responsável por salvar o novo produto no estoque.
@@ -112,25 +112,25 @@ class Registrar:
 
         produto_valido, mensagem_erro =  Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
         if not produto_valido:
-            mensagem["text"] = mensagem_erro
+            mensagem_validacao["text"] = mensagem_erro
             nome_entrada.delete(0, tk.END)
             preco_entrada.delete(0, tk.END)
+            quantidade_entrada.delete(0, tk.END)
             return
 
-        else:
-            produto = Produto(nome, preco, quantidade).__dict__
+        produto = Produto(nome, preco, quantidade).__dict__
 
-            lista_produtos.append(produto)
+        lista_produtos.append(produto)
 
-            with open(armazem, "w", encoding="utf-8") as files:
-                json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
+        with open(armazem, "w", encoding="utf-8") as files:
+            json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
 
-            mensagem["text"] = "Operação bem sucessida."
+        mensagem_validacao["text"] = "Operação bem sucessida."
 
-            nome_entrada.delete(0, tk.END)
-            preco_entrada.delete(0, tk.END)
-            return
-
+        nome_entrada.delete(0, tk.END)
+        preco_entrada.delete(0, tk.END)
+        quantidade_entrada.delete(0, tk.END)
+            
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
@@ -176,7 +176,7 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         if not quantidade.isdigit():
             return False, "Digite apenas números."
         
-        quantidade = int(quantidade)
+        quantidade = float(quantidade)
 
         if quantidade <= 0:
             return False, "O valor deve ser acima de 0"
@@ -189,16 +189,17 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
             return False, "Digite um valor."
         
         if not preco.isdigit():
-            return False, "Digite apenas números"
+            return False, "Digite apenas números."
 
-        preco = int(preco)
+        preco = float(preco)
 
         if preco <= 0:
             return False, "O valor deve ser acima de 0"
 
         return True, "Preço válido."
 
-botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro).pack()
+botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro)
+botao_salvar.pack()
 
 #================================================
 #Janela do menu de estoque dos produtos.
@@ -239,14 +240,14 @@ preco_geral_produto_estoque = tk.Label(pagina_estoque_geral, text="Preço do Pro
 preco_geral_produto_entrada = tk.Entry(pagina_estoque_geral)
 preco_geral_produto_entrada.pack()
 
-def buscar_produtos():
+"""def buscar_produtos():
     nome = nome_geral_produto_entrada.get().strip().title()
     preco = preco_geral_produto_entrada.get().strip()
 
     produto_encontrado = BuscarProduto.buscar_produto(nome, preco)
 
     if produto_encontrado:
-        mensagem["text"] = f"Produto encontrado: {produto_encontrado['nome']}, Preço: {produto_encontrado['preco']}, Estoque: {produto_encontrado['estoque']}"
+        #mensagem["text"] = f"Produto encontrado: {produto_encontrado['nome']}, Preço: {produto_encontrado['preco']}, Estoque: {produto_encontrado['estoque']}"
         pagina_estoque_geral.pack_forget()
         mostrar_produto.pack()
 
@@ -257,7 +258,7 @@ botao_buscar_produtos = tk.Button(pagina_estoque_geral, text="Buscar", command=b
 botao_buscar_produtos.pack()
 
 mostrar_produto = tk.Frame(janela)
-nome = tk.Label(mostrar_produto, text="Nome do produto:").pack()
+nome = tk.Label(mostrar_produto, text="Nome do produto:").pack()"""
 
 
 
@@ -265,9 +266,7 @@ nome = tk.Label(mostrar_produto, text="Nome do produto:").pack()
 
 
 
-
-
-
+#Implementar essa parte depois.
 
 """#================================================
 #Janela de estoque unitário dos produtos.
@@ -296,8 +295,6 @@ def estoque():
             pass
 
 botao = tk.Button(pagina_estoque_uni, text="Buscar", command=estoque)
-janela.mainloop()
-
 
 def tabela_produto(nome, preco, quantidade): 
         produto_registrado = [
@@ -316,3 +313,4 @@ def tabela_produto(nome, preco, quantidade):
         tabela.column("preco", width=100, anchor="e")
 
         return tabela.insert("", tk.END, values=(nome, quantidade, preco))"""
+janela.mainloop()
