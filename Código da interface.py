@@ -1,10 +1,19 @@
 import tkinter as tk
+import math
 from tkinter import ttk
 from pathlib import Path
 import json
 
 arquivo_atual = Path(__file__).parent
 armazem = arquivo_atual / "dados de produtos.json"
+
+##Ajustar a função de estoque geral;
+## Terminar de implementar o local certo das funções de estoque;
+## Ajustar o parâmetro da lista de produdutos na função de busca de produtos (para os estoques.);
+## Criar a função de estoque unitário;
+## Criar a função de tabela para exibir os produtos;
+## Mandar o projeto para o GitHub;
+## Transformar o projeto em um executável (.exe) para rodar em qualquer computador sem precisar do Python instalado.
 
 #================================================
 #Configurações da janela do programa:
@@ -33,7 +42,7 @@ class Produto: #Classe dos Objetos (Produtos)
     def __init__(self,nome,preco,quantidade): #Molde de características (Atributos):
         self.nome = nome
         self.preco = preco
-        self.estoque = quantidade
+        self.quantidade = quantidade
 
 class CarregarArmazem: #Classe que carrega os dados do arquivo geral.
     def abrir_arquivo():
@@ -110,22 +119,19 @@ class Registrar:
 
         lista_produtos = CarregarArmazem.abrir_arquivo()
 
-        produto_valido, mensagem_erro =  Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
+        produto_valido, mensagem_erro, preco_conv, quantidade_conv = Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
         if not produto_valido:
             mensagem_validacao["text"] = mensagem_erro
-            nome_entrada.delete(0, tk.END)
-            preco_entrada.delete(0, tk.END)
-            quantidade_entrada.delete(0, tk.END)
             return
 
-        produto = Produto(nome, preco, quantidade).__dict__
+        produto = Produto(nome, preco_conv, quantidade_conv).__dict__
 
         lista_produtos.append(produto)
 
         with open(armazem, "w", encoding="utf-8") as files:
             json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
 
-        mensagem_validacao["text"] = "Operação bem sucessida."
+        mensagem_validacao.configure(text="Operação bem sucessida.", fg="green")
 
         nome_entrada.delete(0, tk.END)
         preco_entrada.delete(0, tk.END)
@@ -134,19 +140,23 @@ class Registrar:
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
+        nome_valido, mensagem_nome, _ = Validadores.checar_nome(nome)
+        if not nome_valido:
+            return False, mensagem_nome, None, None
+
         produto_valido, mensagem_produto = Validadores.checar_existencia_produtos(nome, lista_produtos)
         if not produto_valido:
-            return False, mensagem_produto
+            return False, mensagem_produto, None, None
 
-        preco_valido, mensagem_preco = Validadores.checar_preco(preco)
+        preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
         if not preco_valido:
-            return False, mensagem_preco
+            return False, mensagem_preco, None, None
 
-        quantidade_valida, mensagem_quantidade = Validadores.checar_quantidade(quantidade)
+        quantidade_valida, mensagem_quantidade, quantidade_conv = Validadores.checar_quantidade(quantidade)
         if not quantidade_valida:
-            return False, mensagem_quantidade
+            return False, mensagem_quantidade, None, None
 
-        return True, "Todas as informações foram verficadas!"
+        return True, "Todas as informações foram verificadas!", preco_conv, quantidade_conv
 
     @staticmethod
     def checar_existencia_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
@@ -166,37 +176,53 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
     @staticmethod
     def checar_nome(nome): #Verificar se o nome do produto foi inserido.
         if nome == "":
-            return False, "Digite o nome do produto."
+            return False, "Digite o nome do produto.", None
+
+        else:
+            return True, "Nome válido.", None
         
-    @staticmethod
-    def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
-        if quantidade == "":
-            return False, "Digite um valor."
-
-        if not quantidade.isdigit():
-            return False, "Digite apenas números."
-        
-        quantidade = float(quantidade)
-
-        if quantidade <= 0:
-            return False, "O valor deve ser acima de 0"
-
-        return True, "Quantidade válida."
-
     @staticmethod
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
         if preco == "":
-            return False, "Digite um valor."
-        
-        if not preco.isdigit():
-            return False, "Digite apenas números."
+            return False, "Digite um valor no preço.", None
 
-        preco = float(preco)
+        preco_conv = preco.replace(",", ".")  # Substitui vírgula por ponto para permitir números decimais.
 
-        if preco <= 0:
-            return False, "O valor deve ser acima de 0"
+        try:
+            preco_conv = float(preco_conv)
 
-        return True, "Preço válido."
+        except ValueError:
+            return False, "Digite apenas números no preço.", None
+
+        if not math.isfinite(preco_conv):
+            return False, "Digite apenas números no preço.", None
+
+        if preco_conv <= 0:
+            return False, "O valor deve ser acima de 0", None
+
+        return True, "Preço válido.", preco_conv
+
+    @staticmethod
+    def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
+        if quantidade == "":
+            return False, "Digite um valor na quantidade.", None
+
+        quantidade_conv = quantidade.replace(",", ".")  # Substitui vírgula por ponto para permitir números decimais
+
+        try:
+            quantidade_conv = float(quantidade_conv)
+
+        except ValueError:
+            return False, "Digite apenas números na quantidade.", None
+
+        if not math.isfinite(quantidade_conv):
+            return False, "Digite apenas números na quantidade.", None
+
+        if quantidade_conv <= 0:
+            return False, "O valor deve ser acima de 0", None
+
+        return True, "Quantidade válida.", quantidade_conv
+    
 
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro)
 botao_salvar.pack()
@@ -212,7 +238,7 @@ texto_de_estoque.pack()
 class Estoques:
     def estoque_geral():
         pagina_estoque.pack_forget()
-        """pagina_estoque_geral.pack() #Criar isso agora, depois terminar a função de estoque unitário."""
+        pagina_estoque_geral.pack() #Criar isso agora, depois terminar a função de estoque unitário.
 
     def estoque_unitario():
         pagina_estoque.pack_forget()
@@ -230,41 +256,17 @@ botao_estoque_unit.pack()
 pagina_estoque_geral = tk.Frame(janela)
 texto = tk.Label(pagina_estoque_geral,text="Produtos em estoque:").pack()
 
-texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Informe o nome do produto e seu preço.").pack()
+lista_de_produtos = CarregarArmazem.abrir_arquivo()
 
-nome_geral_produto_estoque = tk.Label(pagina_estoque_geral, text="Nome do produto:").pack()
-nome_geral_produto_entrada = tk.Entry(pagina_estoque_geral)
-nome_geral_produto_entrada.pack()
+for produto in lista_de_produtos: 
+    nome_do_produto = tk.Label(pagina_estoque_geral, text=f" Nome: {produto['nome']}")
+    nome_do_produto.pack()
 
-preco_geral_produto_estoque = tk.Label(pagina_estoque_geral, text="Preço do Produto:").pack()
-preco_geral_produto_entrada = tk.Entry(pagina_estoque_geral)
-preco_geral_produto_entrada.pack()
+    preco_do_produto = tk.Label(pagina_estoque_geral, text=f" Preço: R$ {produto['preco']:.2f}")
+    preco_do_produto.pack()
 
-"""def buscar_produtos():
-    nome = nome_geral_produto_entrada.get().strip().title()
-    preco = preco_geral_produto_entrada.get().strip()
-
-    produto_encontrado = BuscarProduto.buscar_produto(nome, preco)
-
-    if produto_encontrado:
-        #mensagem["text"] = f"Produto encontrado: {produto_encontrado['nome']}, Preço: {produto_encontrado['preco']}, Estoque: {produto_encontrado['estoque']}"
-        pagina_estoque_geral.pack_forget()
-        mostrar_produto.pack()
-
-    else:
-        mensagem["text"] = "Produto não encontrado."
-
-botao_buscar_produtos = tk.Button(pagina_estoque_geral, text="Buscar", command=buscar_produtos)
-botao_buscar_produtos.pack()
-
-mostrar_produto = tk.Frame(janela)
-nome = tk.Label(mostrar_produto, text="Nome do produto:").pack()"""
-
-
-
-
-
-
+    quantidade_do_produto = tk.Label(pagina_estoque_geral, text=f" Quantidade: {produto['quantidade']}")
+    quantidade_do_produto.pack()
 
 #Implementar essa parte depois.
 
@@ -312,5 +314,24 @@ def tabela_produto(nome, preco, quantidade):
         tabela.column("quantidade", width=80, anchor="center")
         tabela.column("preco", width=100, anchor="e")
 
-        return tabela.insert("", tk.END, values=(nome, quantidade, preco))"""
+        return tabela.insert("", tk.END, values=(nome, quantidade, preco))
+        
+        nome = nome_geral_produto_entrada.get().strip().title()
+            preco = preco_geral_produto_entrada.get().strip()
+        
+            lista_de_produtos = BuscarProduto.buscar_produto(nome, preco)
+            validar_produto = Validadores.validar_produto(nome, preco, "1", CarregarArmazem.abrir_arquivo()) # Adicionei "1" como quantidade fictícia para validação 
+        
+            if lista_de_produtos:
+            mensagem_estoque_geral["text"] = f"Produto encontrado: 
+            Nome: {lista_de_produtos['nome']}, 
+            Preço: {lista_de_produtos['preco']}, 
+            Quantidade: {lista_de_produtos['estoque']}
+            
+            pagina_estoque_geral.pack_forget()
+            mostrar_produto.pack()
+    
+        else:
+            mensagem_estoque_geral["text"] = "Produto não encontrado."
+        """
 janela.mainloop()
