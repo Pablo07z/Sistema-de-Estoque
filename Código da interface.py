@@ -227,6 +227,9 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro)
 botao_salvar.pack()
 
+botao_voltar = tk.Button(pagina_registro, text="Voltar para o menu principal", command=lambda: [pagina_registro.pack_forget(), pagina_principal.pack()])
+botao_voltar.pack()
+
 #================================================
 #Janela do menu de estoque dos produtos.
 #================================================
@@ -250,6 +253,7 @@ botao_estoque_geral.pack()
 botao_estoque_unit = tk.Button(pagina_estoque, text="Estoque unitário", command=Estoques.estoque_unitario)
 botao_estoque_unit.pack()
 
+botao_voltar = tk.Button(pagina_estoque, text="Voltar ao menu principal", command=lambda: [pagina_estoque.pack_forget(), pagina_principal.pack()]).pack()
 #================================================
 #Janela de estoque geral dos produtos.
 #================================================
@@ -259,16 +263,9 @@ texto = tk.Label(pagina_estoque_geral,text="Produtos em estoque:").pack()
 lista_de_produtos = CarregarArmazem.abrir_arquivo()
 
 for produto in lista_de_produtos: 
-    nome_do_produto = tk.Label(pagina_estoque_geral, text=f" Nome: {produto['nome']}")
-    nome_do_produto.pack()
-
-    preco_do_produto = tk.Label(pagina_estoque_geral, text=f" Preço: R$ {produto['preco']:.2f}")
-    preco_do_produto.pack()
-
-    quantidade_do_produto = tk.Label(pagina_estoque_geral, text=f" Quantidade: {produto['quantidade']}")
-    quantidade_do_produto.pack()
-
-#Implementar essa parte depois.
+    nome_do_produto = tk.Label(pagina_estoque_geral, text=f" Nome: {produto['nome']}").pack()
+    preco_do_produto = tk.Label(pagina_estoque_geral, text=f" Preço: R$ {produto['preco']:.2f}").pack()
+    quantidade_do_produto = tk.Label(pagina_estoque_geral, text=f" Quantidade: {produto['quantidade']}").pack()
 
 """#================================================
 #Janela de estoque unitário dos produtos.
