@@ -264,20 +264,9 @@ pagina_estoque = tk.Frame(janela)
 texto_de_estoque = tk.Label(pagina_estoque, text="Deseja verficar qual das opções?")
 texto_de_estoque.pack()
 
-class Estoques:
-    def estoque_geral():
-        pagina_estoque.pack_forget()
-        pagina_estoque_geral.pack()
+botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=lambda: [pagina_estoque.pack_forget(), pagina_estoque_geral.pack()]).pack()
 
-    def estoque_unitario():
-        pagina_estoque.pack_forget()
-        pagina_estoque_uni.pack()
-
-botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=lambda: [pagina_estoque.pack_forget(),  pagina_estoque_geral.pack()]).pack()
-botao_estoque_geral.pack()
-
-botao_estoque_unit = tk.Button(pagina_estoque, text="Estoque unitário", command=lambda:[pagina_estoque.pack_forget(), ])
-botao_estoque_unit.pack()
+botao_estoque_unit = tk.Button(pagina_estoque, text="Estoque unitário", command=lambda:[pagina_estoque.pack_forget(), pagina_estoque_uni]).pack()
 
 botao_voltar = tk.Button(pagina_estoque, text="Voltar ao menu principal", command=lambda: [pagina_estoque.pack_forget(), pagina_principal.pack()]).pack()
 
@@ -285,11 +274,9 @@ botao_voltar = tk.Button(pagina_estoque, text="Voltar ao menu principal", comman
 #Janela de estoque geral dos produtos.
 #================================================
 pagina_estoque_geral = tk.Frame(janela)
-pagina_estoque_geral.title("Produtos em estoque:").pack()
+texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:").pack()
 tabela = Tabela(pagina_estoque_geral)
-tabela.carregar()
-
-
+#tabela.carregar()
 
 #================================================
 #Janela de estoque unitário dos produtos.
@@ -328,10 +315,10 @@ def estoque():
         return
     
     else:
-        tk.Label(pagina_estoque_uni, text=f"Nome: {produto["nome"]}").pack()
+        """tk.Label(pagina_estoque_uni, text=f"Nome: {produto["nome"]}").pack()
         tk.Label(pagina_estoque_uni, text=f"Preço: R$ {produto["preco"]:.2f}").pack()
         tk.Label(pagina_estoque_uni, text=f"Quantidade: {produto["quantidade"]} unidades").pack()
 
-botao = tk.Button(pagina_estoque_uni, text="Buscar", command=estoque).pack()
+botao = tk.Button(pagina_estoque_uni, text="Buscar", command=estoque).pack()"""
 
 janela.mainloop()
