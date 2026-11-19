@@ -10,9 +10,9 @@ armazem = arquivo_atual / "dados de produtos.json"
 ## Mandar o projeto para o GitHub;
 ## Transformar o projeto em um executável (.exe) para rodar em qualquer computador sem precisar do Python instalado.
 
-#================================================
+#==============================================================================================
 #Configurações da janela do programa:
-#================================================
+#==============================================================================================
 janela = tk.Tk()
 janela.title("Sistema de Produtos")
 janela.columnconfigure(0, weight=1)
@@ -26,13 +26,9 @@ y = (janela.winfo_screenheight() - altura) // 2 #centralizar a altura da janela
 
 janela.geometry(f"{largura}x{altura}+{x}+{y}") #Configuração geral da janela.
 
-#================================================
-#Página principal:
-#================================================
-pagina_principal = tk.Frame(janela)
-pagina_principal.pack()
-pagina_principal.label = tk.Label(pagina_principal, text="Bem-vindo, escolha uma das opções:").pack()
-
+#==============================================================================================
+#Área das classes:
+#==============================================================================================
 class Produto: #Classe dos Objetos (Produtos)
     def __init__(self,nome,preco,quantidade): #Molde de características (Atributos):
         self.nome = nome
@@ -62,66 +58,6 @@ class ManipularArquivo: #Classe que carrega os dados do arquivo geral.
             else:
                 False, "Produto não encontrado", None
 
-#================================================
-#Janela de registro de produtos.
-#================================================
-botao_registrar = tk.Button(pagina_principal, text="Registrar Produto", command=lambda: [pagina_principal.pack_forget(), pagina_registro.pack()])
-botao_registrar.pack()
-
-botao_estoque = tk.Button(pagina_principal, text="Verificar o Estoque", command=lambda: [pagina_principal.pack_forget(), pagina_estoque.pack()])
-botao_estoque.pack()
-
-botao_sair = tk.Button(pagina_principal, text="Sair", command=lambda: [pagina_registro.pack_forget(), janela.destroy()])
-botao_sair.pack()
-
-class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
-    def __init__(self, master): 
-        colunas = ("nome", "preco", "quantidade")
-        self.tabela = ttk.Treeview(master, columns=colunas, show="headings")
-
-        self.tabela.heading("nome", text="Produto")
-        self.tabela.heading("preco", text="Preço (R$)")
-        self.tabela.heading("quantidade", text="Qtd.")
-
-        self.tabela.column("nome", width=200, anchor="center")
-        self.tabela.column("preco", width=100, anchor="center")
-        self.tabela.column("quantidade", width=80, anchor="center")
-
-        self.tabela.pack(fill="both", expand=True)
-
-    def adicionar_produto(self, nome, preco, quantidade):
-        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
-
-    def limpar(self):
-        self.tabela.delete(*self.tabela.get_children())
-
-    def carregar(self, produtos):
-        self.limpar()
-        for p in produtos:
-            self.adicionar_produto(p["nome"],p["preco"],p["quantidade"])
-
-#================================================
-#Janela de registro de produtos.
-#================================================
-
-pagina_registro = tk.Frame(janela)
-texto_de_registro = tk.Label(pagina_registro, text="Preencha os campos abaixo:").pack()
-
-nome_texto = tk.Label(pagina_registro, text="Informe o nome do produto").pack()
-nome_entrada = tk.Entry(pagina_registro)
-nome_entrada.pack()
-
-preco_texto = tk.Label(pagina_registro, text="Informe o preço do produto (apenas números)").pack()
-preco_entrada = tk.Entry(pagina_registro)
-preco_entrada.pack()
-
-quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produtos que estarão disponíveis").pack()
-quantidade_entrada = tk.Entry(pagina_registro)
-quantidade_entrada.pack()
-
-mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
-mensagem_validacao.pack(side=tk.BOTTOM)
-
 class Registrar:
     def criar_registro(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
@@ -149,7 +85,6 @@ class Registrar:
         quantidade_entrada.delete(0, tk.END)
             
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
-    @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
         nome_valido, mensagem_nome = Validadores.checar_nome(nome)
         if not nome_valido:
@@ -168,8 +103,7 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
             return False, mensagem_quantidade, None, None
 
         return True, "Todas as informações foram verificadas!", preco_conv, quantidade_conv
-
-    @staticmethod
+    
     def checar_existencia_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
         produto_existe = False 
 
@@ -184,15 +118,13 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         else:
             return True, "Produto pronto para registro!"
 
-    @staticmethod
     def checar_nome(nome): #Verificar se o nome do produto foi inserido.
         if nome == "":
-            return False, "Digite o nome do produto.", None
+            return False, "Digite o nome do produto."
 
         else:
-            return True, "Nome válido.", None
+            return True, "Nome válido."
         
-    @staticmethod
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
         if preco == "":
             return False, "Digite um valor no preço.", None
@@ -213,7 +145,6 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
 
         return True, "Preço válido.", preco_conv
 
-    @staticmethod
     def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
         if quantidade == "":
             return False, "Digite um valor na quantidade.", None
@@ -234,29 +165,89 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
 
         return True, "Quantidade válida.", quantidade_conv
 
+class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
+    def __init__(self, master): 
+        colunas = ("nome", "preco", "quantidade")
+        self.tabela = ttk.Treeview(master, columns=colunas, show="headings")
+
+        self.tabela.heading("nome", text="Produto")
+        self.tabela.heading("preco", text="Preço (R$)")
+        self.tabela.heading("quantidade", text="Qtd.")
+
+        self.tabela.column("nome", width=200, anchor="center")
+        self.tabela.column("preco", width=100, anchor="center")
+        self.tabela.column("quantidade", width=80, anchor="center")
+
+        self.tabela.pack(fill="both", expand=True)
+
+    def adicionar_produto(self, nome, preco, quantidade):
+        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
+
+    def limpar(self):
+        self.tabela.delete(*self.tabela.get_children())
+
+    def carregar(self, produtos):
+        self.limpar()
+        for p in produtos:
+            self.adicionar_produto(p["nome"],p["preco"],p["quantidade"])
+
+#==============================================================================================
+#Página principal:
+#==============================================================================================
+pagina_principal = tk.Frame(janela)
+pagina_principal.pack()
+pagina_principal.label = tk.Label(pagina_principal, text="Bem-vindo, escolha uma das opções:").pack()
+botao_registrar = tk.Button(pagina_principal, text="Registrar Produto", command=lambda: [pagina_principal.pack_forget(), pagina_registro.pack()])
+botao_registrar.pack()
+
+botao_estoque = tk.Button(pagina_principal, text="Verificar o Estoque", command=lambda: [pagina_principal.pack_forget(), pagina_estoque.pack()])
+botao_estoque.pack()
+
+botao_sair = tk.Button(pagina_principal, text="Sair", command=lambda: [pagina_registro.pack_forget(), janela.destroy()])
+botao_sair.pack()
+
+#==============================================================================================
+#Janela de registro de produtos.
+#==============================================================================================
+pagina_registro = tk.Frame(janela)
+texto_de_registro = tk.Label(pagina_registro, text="Preencha os campos abaixo:").pack()
+
+nome_texto = tk.Label(pagina_registro, text="Informe o nome do produto").pack()
+nome_entrada = tk.Entry(pagina_registro)
+nome_entrada.pack()
+
+preco_texto = tk.Label(pagina_registro, text="Informe o preço do produto (apenas números)").pack()
+preco_entrada = tk.Entry(pagina_registro)
+preco_entrada.pack()
+
+quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produtos que estarão disponíveis").pack()
+quantidade_entrada = tk.Entry(pagina_registro)
+quantidade_entrada.pack()
+
+mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
+mensagem_validacao.pack(side=tk.BOTTOM)
+
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro)
 botao_salvar.pack()
 
 botao_voltar = tk.Button(pagina_registro, text="Voltar", command=lambda: [pagina_registro.pack_forget(), pagina_principal.pack()])
 botao_voltar.pack()
 
-#================================================
+#==============================================================================================
 #Janela do menu de estoque dos produtos - Estoque Geral e Estoque Unitário.
-#================================================
+#==============================================================================================
 pagina_estoque = tk.Frame(janela)
 
 texto_de_estoque = tk.Label(pagina_estoque, text="Deseja verficar qual das opções?")
 texto_de_estoque.pack()
 
 botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=lambda: [pagina_estoque.pack_forget(), pagina_estoque_geral.pack()]).pack()
-
 botao_buscar_produto = tk.Button(pagina_estoque, text="Buscar Produto", command=lambda:[pagina_estoque.pack_forget(), pagina_buscar_produto.pack()]).pack()
-
 botao_voltar = tk.Button(pagina_estoque, text="Voltar", command=lambda: [pagina_estoque.pack_forget(), pagina_principal.pack()]).pack()
 
-#================================================
+#==============================================================================================
 #Janela de estoque geral dos produtos.
-#================================================
+#==============================================================================================
 pagina_estoque_geral = tk.Frame(janela)
 lista_produtos = ManipularArquivo.carregar_arquivo()
 texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:")
@@ -272,9 +263,9 @@ atualizar_armazem()
 tk.Button(pagina_estoque_geral, text="Atualizar armazem", command=atualizar_armazem).pack(pady=0)
 tk.Button(pagina_estoque_geral, text="Voltar", command=lambda: [pagina_estoque_geral.pack_forget(), pagina_estoque.pack()]).pack(pady=5)
 
-#================================================
+#==============================================================================================
 #Janela de estoque unitário dos produtos.
-#================================================
+#==============================================================================================
 pagina_buscar_produto = tk.Frame(janela)
 texto = tk.Label(pagina_buscar_produto, text="Preencha os campos abaixo:").pack()
 
