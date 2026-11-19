@@ -45,7 +45,7 @@ class Produto: #Classe dos Objetos (Produtos)
         self.quantidade = quantidade
 
 class CarregarArmazem: #Classe que carrega os dados do arquivo geral.
-    def abrir_arquivo():
+    def carregar_arquivo():
         try:
             with open(armazem, "r", encoding="utf-8") as files:
                 lista_produtos = json.load(files)
@@ -55,9 +55,9 @@ class CarregarArmazem: #Classe que carrega os dados do arquivo geral.
             lista_produtos = []
             return lista_produtos
 
-class BuscarProduto: #Classe que busca os produtos no arquivo geral.
+class AtualizarArmazem: #Classe que busca os produtos no arquivo geral.
     def precurar_produto_estoque(nome, preco_conv):
-        lista_produtos = CarregarArmazem.abrir_arquivo()  #Implementar essa lista como argumento desde a chamada da função.
+        lista_produtos = CarregarArmazem.carregar_arquivo()  #Implementar essa lista como argumento desde a chamada da função.
 
         for produto in lista_produtos:
             if nome == produto["nome"] and preco_conv == (produto["preco"]):
@@ -89,13 +89,13 @@ class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
         self.tabela.heading("preco", text="Preço (R$)")
         self.tabela.heading("quantidade", text="Qtd.")
 
-        self.tabela.column("nome", width=200)
-        self.tabela.column("preco", width=100, anchor="e")
+        self.tabela.column("nome", width=200, anchor="center")
+        self.tabela.column("preco", width=100, anchor="center")
         self.tabela.column("quantidade", width=80, anchor="center")
 
         self.tabela.pack(fill="both", expand=True)
 
-    def adcionar_produto(self, nome, preco, quantidade):
+    def adicionar_produto(self, nome, preco, quantidade):
         self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
 
     def limpar(self):
@@ -104,7 +104,7 @@ class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
     def carregar(self, produtos):
         self.limpar()
         for p in produtos:
-            self.adicionar_produtos(p["nome"],p["preco"],p["quantidade"])
+            self.adicionar_produto(p["nome"],p["preco"],p["quantidade"])
 
 #=========================== |Área dos botões do menu principal| ===========================
 botao_registrar = tk.Button(pagina_principal, text="Registrar Produto", command=Funcoes.dados_registro)
@@ -144,7 +144,7 @@ class Registrar:
         preco = preco_entrada.get().strip()
         quantidade = quantidade_entrada.get().strip()
 
-        lista_produtos = CarregarArmazem.abrir_arquivo()
+        lista_produtos = CarregarArmazem.carregar_arquivo()
 
         produto_valido, mensagem_erro, preco_conv, quantidade_conv = Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
         if not produto_valido:
@@ -152,8 +152,8 @@ class Registrar:
             return
 
         produto = Produto(nome, preco_conv, quantidade_conv).__dict__
+
         lista_produtos.append(produto)
-        Tabela.adicionar_produto(nome,preco_conv,quantidade_conv)
 
         with open(armazem, "w", encoding="utf-8") as files:
             json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
@@ -274,9 +274,18 @@ botao_voltar = tk.Button(pagina_estoque, text="Voltar ao menu principal", comman
 #Janela de estoque geral dos produtos.
 #================================================
 pagina_estoque_geral = tk.Frame(janela)
-texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:").pack()
+lista_produtos = CarregarArmazem.carregar_arquivo()
+texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:")
+texto_estoque_geral.pack()
 tabela = Tabela(pagina_estoque_geral)
-#tabela.carregar()
+
+def atualizar_armazem():
+    lista_produtos = CarregarArmazem.carregar_arquivo()
+    tabela.carregar(lista_produtos)
+
+atualizar_armazem()
+
+tk.Button(pagina_estoque_geral, text="Atualizar armazem", command=atualizar_armazem).pack(pady=5)
 
 #================================================
 #Janela de estoque unitário dos produtos.
