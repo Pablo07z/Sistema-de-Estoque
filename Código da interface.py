@@ -49,17 +49,16 @@ class ManipularArquivo: #Classe que carrega os dados do arquivo geral.
 
     @staticmethod
     def procurar_produto_estoque(nome, preco_conv):
-        lista_produtos = ManipularArquivo.carregar_arquivo()  #Implementar essa lista como argumento desde a chamada da função.
+        lista_produtos = ManipularArquivo.carregar_arquivo()
 
         for produto in lista_produtos:
             if nome == produto["nome"] and preco_conv == (produto["preco"]):
                 return True, "Produto encontrado", produto
-
-            else:
-                False, "Produto não encontrado", None
+                
+        return False, "Produto não encontrado", None
 
 class Registrar:
-    def criar_registro(): #Responsável por salvar o novo produto no estoque.
+    def validacao(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
         preco = preco_entrada.get().strip()
         quantidade = quantidade_entrada.get().strip()
@@ -71,6 +70,9 @@ class Registrar:
             mensagem_validacao["text"] = mensagem_erro
             return
 
+        Registrar.registrar_produto(nome,preco_conv,quantidade_conv)
+        
+    def registrar_produto(nome,preco_conv,quantidade_conv):
         produto = Produto(nome, preco_conv, quantidade_conv).__dict__
 
         lista_produtos.append(produto)
@@ -227,7 +229,7 @@ quantidade_entrada.pack()
 mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
 mensagem_validacao.pack(side=tk.BOTTOM)
 
-botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.criar_registro)
+botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.validacao)
 botao_salvar.pack()
 
 botao_voltar = tk.Button(pagina_registro, text="Voltar", command=lambda: [pagina_registro.pack_forget(), pagina_principal.pack()])
@@ -282,29 +284,36 @@ mensagem_buscar_produto.pack(side=tk.BOTTOM)
 
 def entradas():
     nome = buscar_nome_entrada.get().strip().title()
-    preco = preco_entrada.get().strip()
-    quantidade = None
+    preco = buscar_preco_entrada.get().strip()
 
-    nome_valido, mensagem_nome, value_none = Validadores.checar_nome(nome)
+    nome_valido, mensagem_nome = Validadores.checar_nome(nome)
     if not nome_valido:
         mensagem_buscar_produto["text"] = mensagem_nome
 
-    preco_valido, mensagem_preco, preco_valido = Validadores.checar_preco(preco)
+    preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
     if not preco_valido:
         mensagem_buscar_produto["text"] = mensagem_preco
+        return 
+    
+    buscar_produto(nome,preco_conv)
 
-    else:
-        buscar_produto(nome,preco,quantidade)
-
-def buscar_produto(nome,preco):
-    produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco)
+def buscar_produto(nome,preco_conv):
+    produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
     if not produto_encontrado:
         mensagem_buscar_produto["text"] = mensagem
-
+        return 
+    
     else:
-        tabela.carregar(produto)
+        tabela = Tabela(pagina_buscar_produto)
+        tabela.carregar([produto])
 
-botao_procurar_produto = tk.Button(pagina_buscar_produto, text="Buscar", command=buscar_produto)
-botao_procurar_produto.pack()
+linha = tk.Frame(pagina_buscar_produto)
+linha.pack()
+
+botao_procurar_produto = tk.Button(linha, text="Buscar", command=entradas)
+botao_procurar_produto.pack(side="left")
+
+botao_voltar = tk.Button(linha, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
+botao_voltar.pack(side="left")
 
 janela.mainloop()
