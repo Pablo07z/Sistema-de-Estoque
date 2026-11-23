@@ -245,7 +245,6 @@ texto_de_estoque.pack()
 
 botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=lambda: [pagina_estoque.pack_forget(), pagina_estoque_geral.pack()]).pack()
 botao_buscar_produto = tk.Button(pagina_estoque, text="Buscar Produto", command=lambda: [pagina_estoque.pack_forget(), pagina_buscar_produto.pack()]).pack()
-botao_remover = tk.Button(pagina_estoque, text="Remover Produto", command=lambda: [pagina_estoque.pack_forget(), pagina_remover_produto.pack()]).pack()
 botao_voltar = tk.Button(pagina_estoque, text="Voltar", command=lambda: [pagina_estoque.pack_forget(), pagina_principal.pack()]).pack()
 
 #==============================================================================================
@@ -283,7 +282,7 @@ buscar_preco_entrada.pack()
 mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
 mensagem_buscar_produto.pack(side=tk.BOTTOM)
 
-def entradas_busca(valor_funcao):
+def entradas_busca():
     nome = buscar_nome_entrada.get().strip().title()
     preco = buscar_preco_entrada.get().strip()
 
@@ -295,16 +294,8 @@ def entradas_busca(valor_funcao):
     if not preco_valido:
         mensagem_buscar_produto["text"] = mensagem_preco
         return 
-
-    nome_valido, mensagem_nome = Validadores.checar_existencia_produtos(nome, lista_produtos)
     
-
-    if valor_funcao == 0:
-        buscar_produto(nome,preco_conv)
-
-    elif valor_funcao == 1:
-
-
+    buscar_produto(nome,preco_conv)
 
 def buscar_produto(nome,preco_conv):
     produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
@@ -316,38 +307,16 @@ def buscar_produto(nome,preco_conv):
         tabela = Tabela(pagina_buscar_produto)
         tabela.carregar([produto])
 
+#==============================================================================================
+#Janela dos botões / posicionamento:
+#==============================================================================================
 linha = tk.Frame(pagina_buscar_produto)
 linha.pack()
 
-botao_procurar_produto = tk.Button(linha, text="Buscar", command=lambda: [entradas_busca(0)])
+botao_procurar_produto = tk.Button(linha, text="Buscar", command=entradas_busca)
 botao_procurar_produto.pack(side="left")
 
 botao_voltar = tk.Button(linha, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
 botao_voltar.pack(side="left")
-
-#==============================================================================================
-#Janela de registro de produtos.
-#==============================================================================================
-pagina_remover_produto = tk.Frame(janela)
-pagina_remover_produto.pack()
-
-texto_remover = tk.Label(pagina_remover_produto, text="Preencha os campos abaixo:").pack()
-
-nome_texto = tk.Label(pagina_remover_produto, text="Informe o nome do produto").pack()
-nome_entrada = tk.Entry(pagina_remover_produto)
-nome_entrada.pack()
-
-preco_texto = tk.Label(pagina_remover_produto, text="Informe o preço do produto (apenas números)").pack()
-preco_entrada = tk.Entry(pagina_remover_produto)
-preco_entrada.pack()
-
-mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
-mensagem_buscar_produto.pack(side=tk.BOTTOM)
-
-def remover_produto():
-    Validadores.checar_nome
-
-botao_procurar_produto = tk.Button(pagina_remover_produto, text="Buscar", command=)
-
 
 janela.mainloop()
