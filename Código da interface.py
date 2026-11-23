@@ -168,9 +168,9 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         return True, "Quantidade válida.", quantidade_conv
 
 class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
-    def __init__(self, master): 
+    def __init__(self, master, height=10): 
         colunas = ("nome", "preco", "quantidade")
-        self.tabela = ttk.Treeview(master, columns=colunas, show="headings")
+        self.tabela = ttk.Treeview(master, columns=colunas, show="headings", height=height)
 
         self.tabela.heading("nome", text="Produto")
         self.tabela.heading("preco", text="Preço (R$)")
@@ -279,7 +279,7 @@ buscar_preco_entrada = tk.Entry(pagina_buscar_produto)
 buscar_preco_entrada.pack()
 
 mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
-mensagem_buscar_produto.pack(side=tk.BOTTOM)
+mensagem_buscar_produto.pack()
 
 def entradas_busca():
     nome = buscar_nome_entrada.get().strip().title()
@@ -305,6 +305,9 @@ def buscar_produto(nome,preco_conv):
     else:
         tabela_busca.carregar([produto])
 
+def remover_produto():
+    print("pronto")
+
 #==============================================================================================
 #Janela dos botões / posicionamento:
 #==============================================================================================
@@ -314,9 +317,12 @@ linha.pack()
 botao_procurar_produto = tk.Button(linha, text="Buscar", command=entradas_busca)
 botao_procurar_produto.pack(side="left")
 
-botao_voltar = tk.Button(linha, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
-botao_voltar.pack(side="left")
+botao_remover_produto = tk.Button(linha, text="Remover", command=remover_produto)
+botao_remover_produto.pack()
 
-tabela_busca = Tabela(pagina_buscar_produto)
+botao_voltar = tk.Button(pagina_buscar_produto, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
+botao_voltar.pack(side=tk.BOTTOM)
+
+tabela_busca = Tabela(pagina_buscar_produto, 2)
 
 janela.mainloop()
