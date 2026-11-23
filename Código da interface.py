@@ -253,11 +253,11 @@ botao_voltar = tk.Button(pagina_estoque, text="Voltar", command=lambda: [pagina_
 pagina_estoque_geral = tk.Frame(janela)
 texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:")
 texto_estoque_geral.pack()
-tabela = Tabela(pagina_estoque_geral)
+tabela_estoque = Tabela(pagina_estoque_geral)
 
 def atualizar_armazem():
     lista_produtos = ManipularArquivo.carregar_arquivo()
-    tabela.carregar(lista_produtos)
+    tabela_estoque.carregar(lista_produtos)
 
 atualizar_armazem()
 
@@ -303,8 +303,7 @@ def buscar_produto(nome,preco_conv):
         return 
     
     else:
-        tabela = Tabela(pagina_buscar_produto)
-        tabela.carregar([produto])
+        tabela_busca.carregar([produto])
 
 #==============================================================================================
 #Janela dos botões / posicionamento:
@@ -317,5 +316,7 @@ botao_procurar_produto.pack(side="left")
 
 botao_voltar = tk.Button(linha, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
 botao_voltar.pack(side="left")
+
+tabela_busca = Tabela(pagina_buscar_produto)
 
 janela.mainloop()
