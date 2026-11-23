@@ -70,9 +70,9 @@ class Registrar:
             mensagem_validacao["text"] = mensagem_erro
             return
 
-        Registrar.registrar_produto(nome,preco_conv,quantidade_conv)
+        Registrar.registrar_produto(nome,preco_conv,quantidade_conv, lista_produtos)
         
-    def registrar_produto(nome,preco_conv,quantidade_conv):
+    def registrar_produto(nome,preco_conv,quantidade_conv,lista_produtos):
         produto = Produto(nome, preco_conv, quantidade_conv).__dict__
 
         lista_produtos.append(produto)
@@ -251,7 +251,6 @@ botao_voltar = tk.Button(pagina_estoque, text="Voltar", command=lambda: [pagina_
 #Janela de estoque geral dos produtos.
 #==============================================================================================
 pagina_estoque_geral = tk.Frame(janela)
-lista_produtos = ManipularArquivo.carregar_arquivo()
 texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:")
 texto_estoque_geral.pack()
 tabela = Tabela(pagina_estoque_geral)
