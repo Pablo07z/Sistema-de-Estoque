@@ -288,6 +288,7 @@ def entradas_busca():
     nome_valido, mensagem_nome = Validadores.checar_nome(nome)
     if not nome_valido:
         mensagem_buscar_produto["text"] = mensagem_nome
+        return
 
     preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
     if not preco_valido:
