@@ -57,6 +57,20 @@ class ManipularArquivo: #Classe que carrega os dados do arquivo geral.
                 
         return False, "Produto não encontrado", None
 
+class Mensagens: #Classe responsável por mostrar mensagens na tela.]
+    dict_id = {} # fora de qualquer função // responsável por guardar os IDs de cada label depois do after.
+    
+    @staticmethod
+    def mensagem_config(label,texto,cor,tempo=5000):
+        prot_antigo = Mensagens.dict_id.get(label)  # procura o ID antigo (None se não existir)
+
+        if prot_antigo is not None: # Verifica se existe algum ID antigo, se existir, cancela ele.
+            label.after_cancel(prot_antigo)
+
+        label.configure(text=texto, fg=cor) # Configura o texto que vai ser mostrado na tela
+        mensagem_id = label.after(tempo, lambda:label.configure(text=""))  # Grava o ID e programa o timer, para depois deixar o "text" vazio.
+        Mensagens.dict_id[label] = mensagem_id
+
 class Registrar:
     def validacao(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
@@ -67,7 +81,7 @@ class Registrar:
 
         produto_valido, mensagem_erro, preco_conv, quantidade_conv = Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
         if not produto_valido:
-            mensagem_validacao["text"] = mensagem_erro
+            Mensagens.mensagem_config(mensagem_validacao, mensagem_erro, "red")
             return
 
         Registrar.registrar_produto(nome,preco_conv,quantidade_conv, lista_produtos)
@@ -226,7 +240,7 @@ quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produ
 quantidade_entrada = tk.Entry(pagina_registro)
 quantidade_entrada.pack()
 
-mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
+mensagem_validacao = tk.Label(pagina_registro, text="")
 mensagem_validacao.pack(side=tk.BOTTOM)
 
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.validacao)
