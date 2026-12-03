@@ -61,7 +61,7 @@ class Mensagens: #Classe responsável por mostrar mensagens na tela.]
     dict_id = {} # fora de qualquer função // responsável por guardar os IDs de cada label depois do after.
     
     @staticmethod
-    def mensagem_config(label,texto,cor,tempo=5000):
+    def mensagem_config(label,texto,cor,tempo=3000): 
         prot_antigo = Mensagens.dict_id.get(label)  # procura o ID antigo (None se não existir)
 
         if prot_antigo is not None: # Verifica se existe algum ID antigo, se existir, cancela ele.
@@ -94,13 +94,14 @@ class Registrar:
         with open(armazem, "w", encoding="utf-8") as files:
             json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
 
-        mensagem_validacao.configure(text="Operação bem sucessida.", fg="green")
+        Mensagens.mensagem_config(mensagem_validacao, "Operação bem sucessida.", "green")
 
         nome_entrada.delete(0, tk.END)
         preco_entrada.delete(0, tk.END)
         quantidade_entrada.delete(0, tk.END)
             
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
+    @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
         nome_valido, mensagem_nome = Validadores.checar_nome(nome)
         if not nome_valido:
@@ -119,7 +120,8 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
             return False, mensagem_quantidade, None, None
 
         return True, "Todas as informações foram verificadas!", preco_conv, quantidade_conv
-    
+
+    @staticmethod
     def checar_existencia_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
         produto_existe = False 
 
@@ -134,13 +136,15 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         else:
             return True, "Produto pronto para registro!"
 
+    @staticmethod
     def checar_nome(nome): #Verificar se o nome do produto foi inserido.
         if nome == "":
             return False, "Digite o nome do produto."
 
         else:
             return True, "Nome válido."
-        
+
+    @staticmethod 
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
         if preco == "":
             return False, "Digite um valor no preço.", None
@@ -161,6 +165,7 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
 
         return True, "Preço válido.", preco_conv
 
+    @staticmethod
     def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
         if quantidade == "":
             return False, "Digite um valor na quantidade.", None
@@ -228,6 +233,9 @@ botao_sair.pack()
 pagina_registro = tk.Frame(janela)
 texto_de_registro = tk.Label(pagina_registro, text="Preencha os campos abaixo:").pack()
 
+mensagem_validacao = tk.Label(pagina_registro, text="")      #Label de Registro.
+mensagem_validacao.pack(side=tk.BOTTOM)
+
 nome_texto = tk.Label(pagina_registro, text="Informe o nome do produto").pack()
 nome_entrada = tk.Entry(pagina_registro)
 nome_entrada.pack()
@@ -239,9 +247,6 @@ preco_entrada.pack()
 quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produtos que estarão disponíveis").pack()
 quantidade_entrada = tk.Entry(pagina_registro)
 quantidade_entrada.pack()
-
-mensagem_validacao = tk.Label(pagina_registro, text="")
-mensagem_validacao.pack(side=tk.BOTTOM)
 
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.validacao)
 botao_salvar.pack()
@@ -292,7 +297,7 @@ preco_texto = tk.Label(pagina_buscar_produto, text="Informe o preço do produto 
 buscar_preco_entrada = tk.Entry(pagina_buscar_produto)
 buscar_preco_entrada.pack()
 
-mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
+mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="")
 mensagem_buscar_produto.pack()
 
 def entradas_busca():
@@ -301,12 +306,12 @@ def entradas_busca():
 
     nome_valido, mensagem_nome = Validadores.checar_nome(nome)
     if not nome_valido:
-        mensagem_buscar_produto["text"] = mensagem_nome
+        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_nome,"red")
         return
 
     preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
     if not preco_valido:
-        mensagem_buscar_produto["text"] = mensagem_preco
+        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_preco,"red") 
         return 
     
     buscar_produto(nome,preco_conv)
@@ -314,9 +319,9 @@ def entradas_busca():
 def buscar_produto(nome,preco_conv):
     produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
     if not produto_encontrado:
-        mensagem_buscar_produto["text"] = mensagem
+        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
         return 
-    
+
     else:
         tabela_busca.carregar([produto])
 
