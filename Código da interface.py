@@ -72,6 +72,7 @@ class Mensagens: #Classe responsável por mostrar mensagens na tela.]
         Mensagens.dict_id[label] = mensagem_id
 
 class Registrar:
+    @staticmethod
     def validacao(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
         preco = preco_entrada.get().strip()
@@ -85,7 +86,8 @@ class Registrar:
             return
 
         Registrar.registrar_produto(nome,preco_conv,quantidade_conv, lista_produtos)
-        
+
+    @staticmethod
     def registrar_produto(nome,preco_conv,quantidade_conv,lista_produtos):
         produto = Produto(nome, preco_conv, quantidade_conv).__dict__
 
@@ -99,6 +101,34 @@ class Registrar:
         nome_entrada.delete(0, tk.END)
         preco_entrada.delete(0, tk.END)
         quantidade_entrada.delete(0, tk.END)
+
+class BuscarProduto: #Classe responsável por buscar produtos no estoque.
+    @staticmethod
+    def entradas_busca():
+        nome = buscar_nome_entrada.get().strip().title()
+        preco = buscar_preco_entrada.get().strip()
+
+        nome_valido, mensagem_nome = Validadores.checar_nome(nome)
+        if not nome_valido:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_nome,"red")
+            return
+
+        preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
+        if not preco_valido:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_preco,"red") 
+            return 
+    
+        BuscarProduto.fazer_busca(nome,preco_conv)
+
+    @staticmethod
+    def fazer_busca(nome,preco_conv):
+        produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
+        if not produto_encontrado:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
+            return 
+
+        else:
+            tabela_busca.carregar([produto])
             
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
@@ -300,33 +330,9 @@ buscar_preco_entrada.pack()
 mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="")
 mensagem_buscar_produto.pack()
 
-def entradas_busca():
-    nome = buscar_nome_entrada.get().strip().title()
-    preco = buscar_preco_entrada.get().strip()
-
-    nome_valido, mensagem_nome = Validadores.checar_nome(nome)
-    if not nome_valido:
-        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_nome,"red")
-        return
-
-    preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
-    if not preco_valido:
-        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_preco,"red") 
-        return 
-    
-    buscar_produto(nome,preco_conv)
-
-def buscar_produto(nome,preco_conv):
-    produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
-    if not produto_encontrado:
-        Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
-        return 
-
-    else:
-        tabela_busca.carregar([produto])
-
-def remover_produto():
+def remover_produto(): 
     print("pronto")
+    return
 
 #==============================================================================================
 #Janela dos botões / posicionamento:
@@ -334,7 +340,7 @@ def remover_produto():
 linha = tk.Frame(pagina_buscar_produto)
 linha.pack()
 
-botao_procurar_produto = tk.Button(linha, text="Buscar", command=entradas_busca)
+botao_procurar_produto = tk.Button(linha, text="Buscar", command=BuscarProduto.entradas_busca)
 botao_procurar_produto.pack(side="left")
 
 botao_remover_produto = tk.Button(linha, text="Remover", command=remover_produto)
