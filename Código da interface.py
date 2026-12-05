@@ -120,14 +120,18 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
     
         BuscarProduto.fazer_busca(nome,preco_conv)
 
+    resultado_busca = None
     @staticmethod
     def fazer_busca(nome,preco_conv):
         produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
-        if not produto_encontrado:
+        if produto_encontrado is False:
             Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
-            return 
+            tabela_busca.limpar()
+            BuscarProduto.resultado_busca = None
+            return
 
         else:
+            BuscarProduto.resultado_busca = produto
             tabela_busca.carregar([produto])
             
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
@@ -231,11 +235,11 @@ class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
 
         self.tabela.pack(fill="both", expand=True)
 
-    def adicionar_produto(self, nome, preco, quantidade):
-        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
-
     def limpar(self):
         self.tabela.delete(*self.tabela.get_children())
+
+    def adicionar_produto(self, nome, preco, quantidade):
+        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
 
     def carregar(self, produtos):
         self.limpar()
