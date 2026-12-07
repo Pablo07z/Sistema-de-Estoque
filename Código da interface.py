@@ -128,12 +128,14 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
             Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
             tabela_busca.limpar()
             BuscarProduto.resultado_busca = None
+            botao_remover_produto.config(state=tk.DISABLED)
             return
 
         else:
             BuscarProduto.resultado_busca = produto
             tabela_busca.carregar([produto])
-            
+            botao_remover_produto.config(state=tk.NORMAL)
+                                         
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
@@ -347,7 +349,7 @@ linha.pack()
 botao_procurar_produto = tk.Button(linha, text="Buscar", command=BuscarProduto.entradas_busca)
 botao_procurar_produto.pack(side="left")
 
-botao_remover_produto = tk.Button(linha, text="Remover", command=remover_produto)
+botao_remover_produto = tk.Button(linha, text="Remover", state=tk.DISABLED, command=remover_produto)
 botao_remover_produto.pack()
 
 botao_voltar = tk.Button(pagina_buscar_produto, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
