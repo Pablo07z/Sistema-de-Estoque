@@ -135,6 +135,31 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
             BuscarProduto.resultado_busca = produto
             tabela_busca.carregar([produto])
             botao_remover_produto.config(state=tk.NORMAL)
+
+    @staticmethod
+    def remover_produto():
+        if BuscarProduto.resultado_busca is None:
+            Mensagens.mensagem_config(mensagem_buscar_produto,"Nenhum produto selecionado para remoção.","red")
+            return
+
+        produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(BuscarProduto.resultado_busca["nome"], BuscarProduto.resultado_busca["preco"])
+        if produto_encontrado is False:
+            Mensagens.mensagem_config(mensagem_buscar_produto,"Produto alterado. Confira no Estoque Geral (Atualizar)","red")
+            tabela_busca.limpar()
+            BuscarProduto.resultado_busca = None
+            botao_remover_produto.config(state=tk.DISABLED)
+            return
+
+        lista_produtos = ManipularArquivo.carregar_arquivo()
+        lista_produtos.remove(produto)
+
+        with open(armazem, "w", encoding="utf-8") as files:
+            json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
+
+        Mensagens.mensagem_config(mensagem_buscar_produto,"Produto removido com sucesso.","green")
+        tabela_busca.limpar()
+        BuscarProduto.resultado_busca = None
+        botao_remover_produto.config(state=tk.DISABLED)
                                          
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
     @staticmethod
@@ -336,10 +361,6 @@ buscar_preco_entrada.pack()
 mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="")
 mensagem_buscar_produto.pack()
 
-def remover_produto(): 
-    print("pronto")
-    return
-
 #==============================================================================================
 #Janela dos botões / posicionamento:
 #==============================================================================================
@@ -349,7 +370,7 @@ linha.pack()
 botao_procurar_produto = tk.Button(linha, text="Buscar", command=BuscarProduto.entradas_busca)
 botao_procurar_produto.pack(side="left")
 
-botao_remover_produto = tk.Button(linha, text="Remover", state=tk.DISABLED, command=remover_produto)
+botao_remover_produto = tk.Button(linha, text="Remover", state=tk.DISABLED, command=BuscarProduto.remover_produto)
 botao_remover_produto.pack()
 
 botao_voltar = tk.Button(pagina_buscar_produto, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
