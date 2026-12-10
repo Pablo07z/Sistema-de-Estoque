@@ -57,7 +57,22 @@ class ManipularArquivo: #Classe que carrega os dados do arquivo geral.
                 
         return False, "Produto não encontrado", None
 
+class Mensagens: #Classe responsável por mostrar mensagens na tela.]
+    dict_id = {} # fora de qualquer função // responsável por guardar os IDs de cada label depois do after.
+    
+    @staticmethod
+    def mensagem_config(label,texto,cor,tempo=3000): 
+        prot_antigo = Mensagens.dict_id.get(label)  # procura o ID antigo (None se não existir)
+
+        if prot_antigo is not None: # Verifica se existe algum ID antigo, se existir, cancela ele.
+            label.after_cancel(prot_antigo)
+
+        label.configure(text=texto, fg=cor) # Configura o texto que vai ser mostrado na tela
+        mensagem_id = label.after(tempo, lambda:label.configure(text=""))  # Grava o ID e programa o timer, para depois deixar o "text" vazio.
+        Mensagens.dict_id[label] = mensagem_id
+
 class Registrar:
+    @staticmethod
     def validacao(): #Responsável por salvar o novo produto no estoque.
         nome = nome_entrada.get().strip().title()
         preco = preco_entrada.get().strip()
@@ -67,12 +82,13 @@ class Registrar:
 
         produto_valido, mensagem_erro, preco_conv, quantidade_conv = Validadores.validar_produto(nome, preco, quantidade, lista_produtos)
         if not produto_valido:
-            mensagem_validacao["text"] = mensagem_erro
+            Mensagens.mensagem_config(mensagem_validacao, mensagem_erro, "red")
             return
 
-        Registrar.registrar_produto(nome,preco_conv,quantidade_conv)
-        
-    def registrar_produto(nome,preco_conv,quantidade_conv):
+        Registrar.registrar_produto(nome,preco_conv,quantidade_conv, lista_produtos)
+
+    @staticmethod
+    def registrar_produto(nome,preco_conv,quantidade_conv,lista_produtos):
         produto = Produto(nome, preco_conv, quantidade_conv).__dict__
 
         lista_produtos.append(produto)
@@ -80,13 +96,73 @@ class Registrar:
         with open(armazem, "w", encoding="utf-8") as files:
             json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
 
-        mensagem_validacao.configure(text="Operação bem sucessida.", fg="green")
+        Mensagens.mensagem_config(mensagem_validacao, "Operação bem sucessida.", "green")
 
         nome_entrada.delete(0, tk.END)
         preco_entrada.delete(0, tk.END)
         quantidade_entrada.delete(0, tk.END)
-            
+
+class BuscarProduto: #Classe responsável por buscar produtos no estoque.
+    @staticmethod
+    def entradas_busca():
+        nome = buscar_nome_entrada.get().strip().title()
+        preco = buscar_preco_entrada.get().strip()
+
+        nome_valido, mensagem_nome = Validadores.checar_nome(nome)
+        if not nome_valido:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_nome,"red")
+            return
+
+        preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
+        if not preco_valido:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem_preco,"red") 
+            return 
+    
+        BuscarProduto.fazer_busca(nome,preco_conv)
+
+    resultado_busca = None
+    @staticmethod
+    def fazer_busca(nome,preco_conv):
+        produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
+        if produto_encontrado is False:
+            Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
+            tabela_busca.limpar()
+            BuscarProduto.resultado_busca = None
+            botao_remover_produto.config(state=tk.DISABLED)
+            return
+
+        else:
+            BuscarProduto.resultado_busca = produto
+            tabela_busca.carregar([produto])
+            botao_remover_produto.config(state=tk.NORMAL)
+
+    @staticmethod
+    def remover_produto():
+        if BuscarProduto.resultado_busca is None:
+            Mensagens.mensagem_config(mensagem_buscar_produto,"Nenhum produto selecionado para remoção.","red")
+            return
+
+        produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(BuscarProduto.resultado_busca["nome"], BuscarProduto.resultado_busca["preco"])
+        if produto_encontrado is False:
+            Mensagens.mensagem_config(mensagem_buscar_produto,"Produto alterado. Confira no Estoque Geral (Atualizar)","red")
+            tabela_busca.limpar()
+            BuscarProduto.resultado_busca = None
+            botao_remover_produto.config(state=tk.DISABLED)
+            return
+
+        lista_produtos = ManipularArquivo.carregar_arquivo()
+        lista_produtos.remove(produto)
+
+        with open(armazem, "w", encoding="utf-8") as files:
+            json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
+
+        Mensagens.mensagem_config(mensagem_buscar_produto,"Produto removido com sucesso.","green")
+        tabela_busca.limpar()
+        BuscarProduto.resultado_busca = None
+        botao_remover_produto.config(state=tk.DISABLED)
+                                         
 class Validadores: #Fazem a verificação dos dados informados para checar se os dados estão de acordo com os requisitos de registro..
+    @staticmethod
     def validar_produto(nome, preco, quantidade, lista_produtos): #Valida se o produto pode ou não ser cadastrado.
         nome_valido, mensagem_nome = Validadores.checar_nome(nome)
         if not nome_valido:
@@ -105,7 +181,8 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
             return False, mensagem_quantidade, None, None
 
         return True, "Todas as informações foram verificadas!", preco_conv, quantidade_conv
-    
+
+    @staticmethod
     def checar_existencia_produtos(nome, lista_produtos): #Verifica se existe um produto parecido no estoque por meio do nome.
         produto_existe = False 
 
@@ -120,13 +197,15 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         else:
             return True, "Produto pronto para registro!"
 
+    @staticmethod
     def checar_nome(nome): #Verificar se o nome do produto foi inserido.
         if nome == "":
             return False, "Digite o nome do produto."
 
         else:
             return True, "Nome válido."
-        
+
+    @staticmethod 
     def checar_preco(preco): #Verifica se foram informados apenas números ao informar o preço do produto.
         if preco == "":
             return False, "Digite um valor no preço.", None
@@ -147,6 +226,7 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
 
         return True, "Preço válido.", preco_conv
 
+    @staticmethod
     def checar_quantidade(quantidade): #Verifica se foram informados apenas números ao informar a quantidade do produto.
         if quantidade == "":
             return False, "Digite um valor na quantidade.", None
@@ -168,9 +248,9 @@ class Validadores: #Fazem a verificação dos dados informados para checar se os
         return True, "Quantidade válida.", quantidade_conv
 
 class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
-    def __init__(self, master): 
+    def __init__(self, master, height=10): 
         colunas = ("nome", "preco", "quantidade")
-        self.tabela = ttk.Treeview(master, columns=colunas, show="headings")
+        self.tabela = ttk.Treeview(master, columns=colunas, show="headings", height=height)
 
         self.tabela.heading("nome", text="Produto")
         self.tabela.heading("preco", text="Preço (R$)")
@@ -182,11 +262,11 @@ class Tabela: ## Inserir a Classe de tabela e as funções dela aqui.
 
         self.tabela.pack(fill="both", expand=True)
 
-    def adicionar_produto(self, nome, preco, quantidade):
-        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
-
     def limpar(self):
         self.tabela.delete(*self.tabela.get_children())
+
+    def adicionar_produto(self, nome, preco, quantidade):
+        self.tabela.insert("", tk.END, values=(nome, preco, quantidade))
 
     def carregar(self, produtos):
         self.limpar()
@@ -214,6 +294,9 @@ botao_sair.pack()
 pagina_registro = tk.Frame(janela)
 texto_de_registro = tk.Label(pagina_registro, text="Preencha os campos abaixo:").pack()
 
+mensagem_validacao = tk.Label(pagina_registro, text="")      #Label de Registro.
+mensagem_validacao.pack(side=tk.BOTTOM)
+
 nome_texto = tk.Label(pagina_registro, text="Informe o nome do produto").pack()
 nome_entrada = tk.Entry(pagina_registro)
 nome_entrada.pack()
@@ -225,9 +308,6 @@ preco_entrada.pack()
 quantidade_texto = tk.Label(pagina_registro, text="Informe a quantidade de produtos que estarão disponíveis").pack()
 quantidade_entrada = tk.Entry(pagina_registro)
 quantidade_entrada.pack()
-
-mensagem_validacao = tk.Label(pagina_registro, text="", fg="red")
-mensagem_validacao.pack(side=tk.BOTTOM)
 
 botao_salvar = tk.Button(pagina_registro, text="Salvar Produto", command=Registrar.validacao)
 botao_salvar.pack()
@@ -245,21 +325,19 @@ texto_de_estoque.pack()
 
 botao_estoque_geral = tk.Button(pagina_estoque, text="Estoque geral", command=lambda: [pagina_estoque.pack_forget(), pagina_estoque_geral.pack()]).pack()
 botao_buscar_produto = tk.Button(pagina_estoque, text="Buscar Produto", command=lambda: [pagina_estoque.pack_forget(), pagina_buscar_produto.pack()]).pack()
-botao_remover = tk.Button(pagina_estoque, text="Remover Produto", command=lambda: [pagina_estoque.pack_forget(), pagina_remover_produto.pack()]).pack()
 botao_voltar = tk.Button(pagina_estoque, text="Voltar", command=lambda: [pagina_estoque.pack_forget(), pagina_principal.pack()]).pack()
 
 #==============================================================================================
 #Janela de estoque geral dos produtos.
 #==============================================================================================
 pagina_estoque_geral = tk.Frame(janela)
-lista_produtos = ManipularArquivo.carregar_arquivo()
 texto_estoque_geral = tk.Label(pagina_estoque_geral, text="Produtos em estoque:")
 texto_estoque_geral.pack()
-tabela = Tabela(pagina_estoque_geral)
+tabela_estoque = Tabela(pagina_estoque_geral)
 
 def atualizar_armazem():
     lista_produtos = ManipularArquivo.carregar_arquivo()
-    tabela.carregar(lista_produtos)
+    tabela_estoque.carregar(lista_produtos)
 
 atualizar_armazem()
 
@@ -280,74 +358,24 @@ preco_texto = tk.Label(pagina_buscar_produto, text="Informe o preço do produto 
 buscar_preco_entrada = tk.Entry(pagina_buscar_produto)
 buscar_preco_entrada.pack()
 
-mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
-mensagem_buscar_produto.pack(side=tk.BOTTOM)
+mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="")
+mensagem_buscar_produto.pack()
 
-def entradas_busca(valor_funcao):
-    nome = buscar_nome_entrada.get().strip().title()
-    preco = buscar_preco_entrada.get().strip()
-
-    nome_valido, mensagem_nome = Validadores.checar_nome(nome)
-    if not nome_valido:
-        mensagem_buscar_produto["text"] = mensagem_nome
-
-    preco_valido, mensagem_preco, preco_conv = Validadores.checar_preco(preco)
-    if not preco_valido:
-        mensagem_buscar_produto["text"] = mensagem_preco
-        return 
-
-    nome_valido, mensagem_nome = Validadores.checar_existencia_produtos(nome, lista_produtos)
-    
-
-    if valor_funcao == 0:
-        buscar_produto(nome,preco_conv)
-
-    elif valor_funcao == 1:
-
-
-
-def buscar_produto(nome,preco_conv):
-    produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
-    if not produto_encontrado:
-        mensagem_buscar_produto["text"] = mensagem
-        return 
-    
-    else:
-        tabela = Tabela(pagina_buscar_produto)
-        tabela.carregar([produto])
-
+#==============================================================================================
+#Janela dos botões / posicionamento:
+#==============================================================================================
 linha = tk.Frame(pagina_buscar_produto)
 linha.pack()
 
-botao_procurar_produto = tk.Button(linha, text="Buscar", command=lambda: [entradas_busca(0)])
+botao_procurar_produto = tk.Button(linha, text="Buscar", command=BuscarProduto.entradas_busca)
 botao_procurar_produto.pack(side="left")
 
-botao_voltar = tk.Button(linha, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
-botao_voltar.pack(side="left")
+botao_remover_produto = tk.Button(linha, text="Remover", state=tk.DISABLED, command=BuscarProduto.remover_produto)
+botao_remover_produto.pack()
 
-#==============================================================================================
-#Janela de registro de produtos.
-#==============================================================================================
-pagina_remover_produto = tk.Frame(janela)
-pagina_remover_produto.pack()
+botao_voltar = tk.Button(pagina_buscar_produto, text="Voltar", command=lambda: [pagina_buscar_produto.pack_forget(), pagina_estoque.pack()])
+botao_voltar.pack(side=tk.BOTTOM)
 
-texto_remover = tk.Label(pagina_remover_produto, text="Preencha os campos abaixo:").pack()
-
-nome_texto = tk.Label(pagina_remover_produto, text="Informe o nome do produto").pack()
-nome_entrada = tk.Entry(pagina_remover_produto)
-nome_entrada.pack()
-
-preco_texto = tk.Label(pagina_remover_produto, text="Informe o preço do produto (apenas números)").pack()
-preco_entrada = tk.Entry(pagina_remover_produto)
-preco_entrada.pack()
-
-mensagem_buscar_produto = tk.Label(pagina_buscar_produto, text="", fg="red")
-mensagem_buscar_produto.pack(side=tk.BOTTOM)
-
-def remover_produto():
-    Validadores.checar_nome
-
-botao_procurar_produto = tk.Button(pagina_remover_produto, text="Buscar", command=)
-
+tabela_busca = Tabela(pagina_buscar_produto, 2)
 
 janela.mainloop()
