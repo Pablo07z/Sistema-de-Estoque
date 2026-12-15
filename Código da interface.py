@@ -126,9 +126,7 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
         produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(nome,preco_conv)
         if produto_encontrado is False:
             Mensagens.mensagem_config(mensagem_buscar_produto,mensagem,"red")
-            tabela_busca.limpar()
-            BuscarProduto.resultado_busca = None
-            botao_remover_produto.config(state=tk.DISABLED)
+            BuscarProduto.limpar_busca()
             return
 
         else:
@@ -145,9 +143,7 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
         produto_encontrado, mensagem, produto = ManipularArquivo.procurar_produto_estoque(BuscarProduto.resultado_busca["nome"], BuscarProduto.resultado_busca["preco"])
         if produto_encontrado is False:
             Mensagens.mensagem_config(mensagem_buscar_produto,"Produto alterado. Confira no Estoque Geral (Atualizar)","red")
-            tabela_busca.limpar()
-            BuscarProduto.resultado_busca = None
-            botao_remover_produto.config(state=tk.DISABLED)
+            BuscarProduto.limpar_busca()
             return
 
         lista_produtos = ManipularArquivo.carregar_arquivo()
@@ -157,6 +153,10 @@ class BuscarProduto: #Classe responsável por buscar produtos no estoque.
             json.dump(lista_produtos, files, ensure_ascii=False, indent=6)
 
         Mensagens.mensagem_config(mensagem_buscar_produto,"Produto removido com sucesso.","green")
+        BuscarProduto.limpar_busca()
+
+    @staticmethod
+    def limpar_busca():
         tabela_busca.limpar()
         BuscarProduto.resultado_busca = None
         botao_remover_produto.config(state=tk.DISABLED)
